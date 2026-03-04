@@ -32,6 +32,6 @@
     <!-- script di vue -->
 	<script src="https://cdn.jsdelivr.net/npm/vue@2.6.12"></script>
     <script src="{{asset('js/vue.js')}}"></script>
-    <script src="{{asset('js/nav-bar.js')}}""></script>
+    <script src="{{asset('js/nav-bar.js')}}"></script>
 </body>
 </html>

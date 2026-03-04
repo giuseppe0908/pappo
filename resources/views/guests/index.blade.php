@@ -26,6 +26,8 @@
         <!-- card categorie -->
         <div class="restaurants-container" id="categories">
             <h1 class="text-center">SCEGLI COSA TI VA DI MANGIARE</h1>
+            <p class="text-center" v-if="loadingCatalog || loadingRestaurants">Caricamento in corso...</p>
+            <p class="text-center text-danger" v-if="catalogError">@{{ catalogError }}</p>
             <div class="categories-wrapper flex">
                 <div class="row">
                     <div class="category-card flex" v-for="category in categories" @click="restaurantByCategory(category.id)">
@@ -44,7 +46,7 @@
             <!-- card ristoranti -->
             <div class="restaurants text-center">
                 <h1>I PIU' PAPPATI</h1>
-                <div class="row row-rest">
+                <div class="row row-rest" v-if="restaurants.length > 0 && !loadingRestaurants">
                     <div class="restaurant-card" v-for="restaurant in restaurants">
                         <div class="restaurant-content flex">
                             <div class="restaurant-img">
@@ -69,7 +71,8 @@
                             </div>
                         </div>
                     </div>   
-                </div>    
+                </div>
+                <p v-else-if="!loadingRestaurants">Nessun ristorante trovato.</p>
             </div>
         </div>
         <!-- immagini angoli sezione -->

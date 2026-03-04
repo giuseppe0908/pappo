@@ -1,163 +1,164 @@
+const {
+    fetchCategories,
+    fetchRestaurants,
+    fetchRestaurantsByCategory,
+} = require('./services/catalogService');
+
 Vue.config.devtools = true;
-var app = new Vue({
-    el: "#root",
-    data: {
-        categories: [],
-        restaurants: [],
-        categoryIndex: '',
-        quantity: 1,
-        carrello: [],
-        array: [],
-        customer_name:"",
-        customer_surname:"",
-        customer_address:"",
-        customer_phone_number:"",
-        customer_email:"",
-        total:0,
-        soldatino: false,
-        scompari:true,
 
-    },
-    computed: {
-        carrelloTotale() {
-            let somma = 0;
-            for (var key in this.carrello) {
-                somma += (this.carrello[key].price * this.carrello[key].quantity);
-
-            }
-            this.total = somma;
-            return somma.toFixed(2)
-        }
-
-    },
-    mounted: function () {
-        if (localStorage.carrello) {
-            this.carrello = JSON.parse(localStorage.carrello);
-
-
-        }
-        /* chiamata categorie ristoranti */
-        axios.get('http://localhost:8000/api/categories').then((response) => {
-            this.categories = response.data.data;
-        });
-        /* chiamata per i ristoranti */
-        axios.get('http://localhost:8000/api/restaurants').then((response) => {
-            this.restaurants = response.data.data;
-        });
-
-        this.carrello = [];
-        console.log("ciao");
-
-    },
-    methods: {
-        //al click vediamo tutti i ristoranti della categoria selezionata
-        restaurantByCategory: function restaurantByCategory(category) {
-
-            this.categoryIndex = category;
-            axios.get("http://localhost:8000/api/restaurants/".concat(this.categoryIndex), {}).then((response) => {
-                this.restaurants = response.data.data;
-            });
+if (document.getElementById('root')) {
+    new Vue({
+        el: '#root',
+        data: {
+            categories: [],
+            restaurants: [],
+            categoryIndex: '',
+            quantity: 1,
+            carrello: [],
+            customer_name: '',
+            customer_surname: '',
+            customer_address: '',
+            customer_phone_number: '',
+            customer_email: '',
+            total: 0,
+            scompari: true,
+            loadingCatalog: false,
+            loadingRestaurants: false,
+            catalogError: null,
         },
-        //al click vediamo tutti i ristoranti
-        allRestaurants: function allRestaurants() {
-            this.categoryIndex = '';
-            axios.get('http://localhost:8000/api/restaurants').then((response) => {
-                this.restaurants = response.data.data;
-            });
+        computed: {
+            carrelloTotale() {
+                const somma = this.carrello.reduce((accumulator, item) => {
+                    return accumulator + (Number(item.price) * Number(item.quantity));
+                }, 0);
+
+                this.total = Number(somma.toFixed(2));
+                return this.total.toFixed(2);
+            },
         },
-        addCart: function (food, quantity) {
+        mounted() {
+            this.restoreCart();
+            this.loadCatalog();
+        },
+        methods: {
+            restoreCart() {
+                const cartFromStorage = localStorage.getItem('carrello');
 
+                if (!cartFromStorage) {
+                    this.carrello = [];
+                    return;
+                }
 
-            /*throw new Error("Something went badly wrong!");*/
-            if (this.carrello.length === 0) {
+                try {
+                    const parsedCart = JSON.parse(cartFromStorage);
+                    this.carrello = Array.isArray(parsedCart) ? parsedCart : [];
+                } catch (error) {
+                    this.carrello = [];
+                }
+            },
+            persistCart() {
+                if (this.carrello.length === 0) {
+                    localStorage.removeItem('carrello');
+                    return;
+                }
 
-                food.quantity = quantity
-                this.carrello.push(food);
+                localStorage.setItem('carrello', JSON.stringify(this.carrello));
+            },
+            async loadCatalog() {
+                this.loadingCatalog = true;
+                this.catalogError = null;
 
-            } else {
-                food.quantity = quantity
-                let flag = false;
-                this.carrello.forEach(element => {
-                    if (element.id === food.id) {
-                        element.quantity++;
-                        flag = true;
-                    }
+                try {
+                    const [categories, restaurants] = await Promise.all([
+                        fetchCategories(),
+                        fetchRestaurants(),
+                    ]);
+
+                    this.categories = categories;
+                    this.restaurants = restaurants;
+                } catch (error) {
+                    this.catalogError = error.message || 'Impossibile caricare il catalogo.';
+                } finally {
+                    this.loadingCatalog = false;
+                }
+            },
+            async restaurantByCategory(categoryId) {
+                this.categoryIndex = categoryId;
+                this.loadingRestaurants = true;
+                this.catalogError = null;
+
+                try {
+                    this.restaurants = await fetchRestaurantsByCategory(categoryId);
+                } catch (error) {
+                    this.catalogError = error.message || 'Impossibile filtrare i ristoranti.';
+                } finally {
+                    this.loadingRestaurants = false;
+                }
+            },
+            async allRestaurants() {
+                this.categoryIndex = '';
+                this.loadingRestaurants = true;
+                this.catalogError = null;
+
+                try {
+                    this.restaurants = await fetchRestaurants();
+                } catch (error) {
+                    this.catalogError = error.message || 'Impossibile caricare i ristoranti.';
+                } finally {
+                    this.loadingRestaurants = false;
+                }
+            },
+            addCart(food, quantity = 1) {
+                const foundItem = this.carrello.find((item) => item.id === food.id);
+
+                if (foundItem) {
+                    foundItem.quantity += 1;
+                    this.persistCart();
+                    return;
+                }
+
+                this.carrello.push({
+                    ...food,
+                    quantity,
                 });
-
-                if (!flag) {
-                    this.carrello.push(food);
+                this.persistCart();
+            },
+            aggiungi(foodId) {
+                const foundItem = this.carrello.find((item) => item.id === foodId);
+                if (!foundItem) {
+                    return;
                 }
-            }
-            localStorage.carrello = JSON.stringify(this.carrello);
-            console.log(this.carrello);
-            
-        },
-        aggiungi: function (id1) {
 
-            this.carrello.forEach(item => {
-                if (item.id === id1) {
-                    item.quantity++;
-                    localStorage.carrello = JSON.stringify(this.carrello);
+                foundItem.quantity += 1;
+                this.persistCart();
+            },
+            meno(foodId) {
+                const foundIndex = this.carrello.findIndex((item) => item.id === foodId);
+
+                if (foundIndex < 0) {
+                    return;
                 }
-            });
-        },
-        meno: function (id1) {
-            this.carrello.forEach((item, index) => {
-                if (item.id === id1) {
-                    if (item.quantity > 1) {
-                        item.quantity--;
-                        localStorage.carrello = JSON.stringify(this.carrello);
-                    } else {
-                        this.carrello.splice(index, 1);
-                        localStorage.removeItem('carrello');
-                        this.soldatino = true;
-                    }
+
+                const item = this.carrello[foundIndex];
+                if (item.quantity > 1) {
+                    item.quantity -= 1;
+                } else {
+                    this.carrello.splice(foundIndex, 1);
                 }
-            });
-            if (!this.soldatino) {
-                localStorage.carrello = JSON.stringify(this.carrello);
-            }
 
-            if (this.carrello.length === 0) {
-                window.localStorage.clear();
-            }
+                this.persistCart();
+            },
+            svuota() {
+                this.carrello = [];
+                this.persistCart();
+            },
+            cancellaItem(foodId) {
+                this.carrello = this.carrello.filter((item) => item.id !== foodId);
+                this.persistCart();
+            },
+            salvataggio() {
+                this.scompari = false;
+            },
         },
-
-        svuota:function() {
-            this.carrello.forEach((element, index) => {
-                this.carrello.splice(index);
-                localStorage.carrello = JSON.stringify(this.carrello);
-            });
-        },
-
-        cancellaItem: function(id1) {
-            this.carrello.forEach((element, index) => {
-                if (element.id === id1) {
-                    this.carrello.splice(index, 1);
-                    localStorage.carrello = JSON.stringify(this.carrello);
-                }
-            });
-        },
-        paga: function(id){
-            const order = JSON.stringify({
-
-                "customer_name": this.customer_name,
-                "customer_surnname": this.customer_surname,
-                "customer_address": this.customer_address,
-                "customer_phone_number": this.customer_phone_number,
-                "customer_email": this.customer_email,
-                "total": this.total,
-                "food_ids.*": this.carrello.food.id
-
-             });
-
-            axios.post('http://localhost:8000/api/orders/make/payment', order).then((response) => {
-                console.log(respose);
-            });
-            window.localStorage.clear();
-        },
-        salvataggio: function(){
-            this.scompari = false;
-        }
-    },
-});
+    });
+}

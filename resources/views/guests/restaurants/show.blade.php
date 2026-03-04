@@ -2,8 +2,6 @@
 
 @section('content')
 
-<script src="https://js.braintreegateway.com/web/dropin/1.30.1/js/dropin.js"></script>
-
 <div id="root">
 	<section id="guest-show" v-if="scompari">
 		<div class="container-show">
@@ -119,9 +117,21 @@
 					@csrf
 					@method('POST')
 					<input type="hidden" name="restaurant_id" value="{{ $restaurant['id'] }}">
-					<input type="hidden" id="food" name="food_ids[]" value="{{ $food->id}}">
-					<!-- <input type="hidden" id="quantity" name="quantity" value="@{{order.quantity}}"> -->
 
+					<!-- ADD RECORD ORDER FOOD CICLO QUANTITY MA NON VA OLTRE A DUE -->
+					<template v-for="cart in carrello" >
+						<!-- SE LA QUANTITA è MAGGIORE AD 1 CILCO LE QUANTITA -->
+						<template v-if="(cart.quantity) > 1">
+						  <input v-for="c in cart.quantity" type="hidden" id="food" name="food_ids[]" :value="cart.id">
+						</template>
+						<template v-if="(cart.quantity) == 1">
+							<input type="hidden" id="food" name="food_ids[]" :value="cart.id">
+						</template>
+					</template>
+					<!-- <input type="hidden" id="food" name="food_ids[]" value="{{ $food['id'] }}"> -->
+
+					<!-- <input type="hidden" id="quantity" name="quantity" value="@{{order.quantity}}"> -->
+					
 						<div class="form-group">
 							<label for="customer_name">Nome</label>
 							<input v-model="customer_name" class="form-control @error('customer_name') is-invalid @enderror" id="customer_name" type="text" name="customer_name" value="{{ old('customer_name') }}">
@@ -182,15 +192,7 @@
 							@enderror
 						</div>
 
-						<div id="dropin-container"></div>
-
-
-						<div id="payment-form"></div>
-						<!-- <div class="wrapper">
-							<div id="dropin-container"></div>
-						</div> -->
-						<button href="http://localhost:8000/api/orders/make/payment" @click="paga({{ $restaurant['id'] }})" id="submit-button" class="button button--small button--green btn btn-dark">Procedi con l'ordine</button>
-						<!-- <button id="submit-button" type="submit">Submit Order</button> -->
+						<button type="submit" class="button button--small button--green btn btn-dark">Procedi con l'ordine</button>
 
 
 
@@ -211,15 +213,4 @@
 		padding-top: 100px;
 	}
 </style>
-<script>
-braintree.dropin.create({
-  selector: '#dropin-container'
-}, function (err, instance) {
-  button.addEventListener('click', function () {
-    instance.requestPaymentMethod(function (err, payload) {
-      // Submit payload.nonce to your server
-    });
-  })
-});
-</script>
 @endsection
