@@ -2,7 +2,11 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Exceptions\HttpResponseException;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -50,6 +54,39 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $exception)
     {
+        if ($request->expectsJson() || $request->is('api/*')) {
+            if ($exception instanceof HttpResponseException) {
+                return $exception->getResponse();
+            }
+
+            if ($exception instanceof ValidationException) {
+                return response()->json([
+                    'message' => 'Validation failed.',
+                    'errors' => $exception->errors(),
+                    'success' => false,
+                ], 422);
+            }
+
+            if ($exception instanceof ModelNotFoundException) {
+                return response()->json([
+                    'message' => 'Risorsa non trovata.',
+                    'success' => false,
+                ], 404);
+            }
+
+            if ($exception instanceof HttpExceptionInterface) {
+                return response()->json([
+                    'message' => $exception->getMessage() ?: 'Errore HTTP.',
+                    'success' => false,
+                ], $exception->getStatusCode());
+            }
+
+            return response()->json([
+                'message' => 'Errore interno del server.',
+                'success' => false,
+            ], 500);
+        }
+
         return parent::render($request, $exception);
     }
 }

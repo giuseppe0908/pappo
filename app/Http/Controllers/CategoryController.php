@@ -3,17 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Category;
-use Illuminate\Http\Request;
+use App\Http\Resources\CategoryResource;
 
 class CategoryController extends Controller
 {
     
     public function index()
     {
-        $category = Category::all();
+        $categories = Category::query()
+            ->orderBy('name')
+            ->get();
 
         return response()->json([
-          'data' => $category,
+          'data' => CategoryResource::collection($categories),
           'success' => true
         ]);
     }

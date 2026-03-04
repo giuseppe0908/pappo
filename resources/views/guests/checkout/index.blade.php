@@ -7,13 +7,12 @@
 		<div class="row">
 			<div class="col-md-12 text-center uppercase">
 				<h3>Conferma Ordine</h3>
-				<div id="dropin-container"></div>
-				<button class="button button--small button--green">Purchase</button>
+				<p>Grazie! Il tuo ordine è stato inviato con successo.</p>
 			</div>
 		</div>
 		<div class="row justify-content-center">
 			<div class="col-md-8">
-				<a href="http://localhost:8000/">Conferma Ordine</a>
+				<a href="{{ route('index') }}">Torna alla home</a>
 			</div>
 		</div>
 	</div>

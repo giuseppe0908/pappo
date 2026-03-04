@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/restaurants', 'RestaurantController@index');
 Route::get('/restaurants/{categoryIndex}', 'RestaurantController@restaurantByCategory');
-Route::get('/categories', 'CategoryController@index');
+Route::get('/categories','CategoryController@index');
 
-// Route::get('orders/generate','OrderController@generate');
-Route::post('orders/make/payment','OrderController@store');
+Route::post('/orders', 'OrderController@store')->middleware('throttle:20,1');
+Route::post('/orders/make/payment', 'OrderController@makePayment')->middleware('throttle:20,1');

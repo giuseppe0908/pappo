@@ -24,16 +24,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        $this->app->singleton(Gateway::class, function($app){
-            return new Gateway(
-                [
-                    'environment' => 'sandbox',
-                    'merchantId' => 'fp5wphsccjxchkpt',
-                    'publicKey' => 's98pmjx94yb4gsyr',
-                    'privateKey' => 'e78bac4af2864b80bff392247ebc020f'
-                ]
-            );
+        $this->app->singleton(Gateway::class, function () {
+            return new Gateway([
+                'environment' => config('services.braintree.environment', 'sandbox'),
+                'merchantId' => config('services.braintree.merchant_id'),
+                'publicKey' => config('services.braintree.public_key'),
+                'privateKey' => config('services.braintree.private_key'),
+            ]);
         });
     }
 }
-

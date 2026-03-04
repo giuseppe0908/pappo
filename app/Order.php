@@ -17,11 +17,22 @@ class Order extends Model
         
     ];
 
+    protected $casts = [
+        'total' => 'float',
+    ];
+
     public function foods(){
         return $this->belongsToMany(Food::class, 'order_food', 'order_id', 'food_id');
     }
 
+    public function restaurant(){
+        return $this->belongsTo(Restaurant::class);
+    }
+
+    /**
+     * @deprecated Use restaurant() relation.
+     */
     public function restaurants(){
-        return $this->belongsTo('App\Restaurant');
+        return $this->restaurant();
     }
 }

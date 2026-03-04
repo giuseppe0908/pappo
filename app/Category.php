@@ -13,6 +13,6 @@ class Category extends Model
       
       public function restaurants()
       {
-        return $this->belongsToMany('App\Restaurant', 'category_restaurant');
+        return $this->belongsToMany(Restaurant::class, 'category_restaurant');
       }
 }

@@ -18,19 +18,19 @@ class Restaurant extends Model
       ];
       
       public function user(){
-        return $this->belongsTo('App\User');
+        return $this->belongsTo(User::class);
       }
 
       public function categories(){
-        return $this->belongsToMany('App\Category', 'category_restaurant');
+        return $this->belongsToMany(Category::class, 'category_restaurant');
       } 
 
       public function foods(){
-        return $this->hasMany('App\Food', 'id', 'restaurant_id');
+        return $this->hasMany(Food::class, 'restaurant_id');
       }
 
       public function orders(){
-        return $this->hasMany('App\Order');
+        return $this->hasMany(Order::class);
       }
 
 }

@@ -17,12 +17,24 @@ class Food extends Model
 
     protected $table = 'foods';
 
+    protected $casts = [
+        'available' => 'boolean',
+        'price' => 'float',
+    ];
+
+    public function restaurant(){
+        return $this->belongsTo(Restaurant::class);
+    }
+
+    /**
+     * @deprecated Use restaurant() relation.
+     */
     public function restaurants(){
-        return $this->belongsTo('App\Restaurant');
+        return $this->restaurant();
     }
 
     public function orders(){
-        return $this->belongsToMany('App\Order');
+        return $this->belongsToMany(Order::class);
     }
 
 }

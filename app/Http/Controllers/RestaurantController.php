@@ -2,10 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Restaurant;
-use App\Food;
 use App\Category;
-use Illuminate\Http\Request;
+use App\Food;
+use App\Http\Resources\RestaurantResource;
+use App\Restaurant;
 
 class RestaurantController extends Controller
 {
@@ -16,10 +16,13 @@ class RestaurantController extends Controller
      */
     public function index()
     {
-        $restaurant = Restaurant::with('categories')->get();
+        $restaurants = Restaurant::query()
+            ->with('categories')
+            ->orderBy('name')
+            ->get();
 
         return response()->json([
-          'data' => $restaurant,
+          'data' => RestaurantResource::collection($restaurants),
           'success' => true
         ]);
     }
@@ -30,12 +33,19 @@ class RestaurantController extends Controller
      * @param  \App\Restaurant  $restaurant
      * @return \Illuminate\Http\Response
      */
-    public function show(string $slug, Food $food)
+    public function show(string $slug)
     {
-		$restaurant = Restaurant::where('slug', $slug)->first();
-        $foods = Food::where('restaurant_id', $restaurant->id)->orderBy('created_at', 'desc')->get();
+		$restaurant = Restaurant::query()
+            ->with('categories')
+            ->where('slug', $slug)
+            ->firstOrFail();
+
+        $foods = Food::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
         
-        if(empty($foods)){
+        if ($foods->isEmpty()) {
           abort(404);
         }
         
@@ -44,10 +54,13 @@ class RestaurantController extends Controller
 
     public function restaurantByCategory($categoryIndex)
     {
-      $category = Category::with('restaurants')->where('id', '=', $categoryIndex)->first();
+      $category = Category::query()
+        ->with('restaurants.categories')
+        ->where('id', '=', $categoryIndex)
+        ->firstOrFail();
   
       return response()->json([
-        'data' => $category->restaurants,
+        'data' => RestaurantResource::collection($category->restaurants),
         'success' => true,
       ]);
     }

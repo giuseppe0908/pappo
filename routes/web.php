@@ -15,9 +15,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', 'HomeController@index')->name('index');
 Route::get('restaurants/{slug}', 'RestaurantController@show')->name('restaurants.show');
-Route::post('order', 'OrderController@getRestaurant')->name('getrestaurant');
-Route::resource('orders', 'OrderController');
-Route::get('checkout', 'OrderController@store');
+Route::post('orders', 'OrderController@store')->name('orders.store');
+Route::middleware('auth')->get('orders', 'OrderController@index')->name('orders.index');
 
 
 
@@ -29,5 +28,5 @@ Route::middleware('auth')->namespace('Admin')->prefix('admin')->name('admin.')->
     Route::get('/', 'HomeController@index')->name('index');
     Route::resource('restaurants', 'RestaurantController');
     Route::post('dish', 'FoodController@getRestaurant')->name('getrestaurant');
-    Route::resource('foods', 'FoodController');
+    Route::resource('foods', 'FoodController')->only(['store', 'edit', 'update', 'destroy']);
 });
