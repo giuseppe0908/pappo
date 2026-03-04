@@ -52,8 +52,8 @@ npm run build
 Backend:
 
 ```bash
-composer lint
-composer test
+find app config routes tests database -name '*.php' -print0 | xargs -0 -n1 php -l
+vendor/bin/phpunit tests/Unit --colors=never
 ```
 
 Frontend:
@@ -67,3 +67,4 @@ npm run test
 
 - Il flusso checkout usa endpoint web (`orders.store`) e API (`/api/*`) in parallelo.
 - Per produzione, imposta sempre credenziali e chiavi su variabili ambiente.
+- Contratto API aggiornato: `docs/api-contract.md`.
